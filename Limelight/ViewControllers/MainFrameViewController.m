@@ -54,6 +54,10 @@
     NSArray* _sortedAppList;
     NSCache* _boxArtCache;
     bool _background;
+#if !TARGET_OS_TV
+    BOOL _dpAutoPending;
+    BOOL _dpReady;
+#endif
     BOOL _largeAppTiles;
 #if TARGET_OS_TV
     UITapGestureRecognizer* _menuRecognizer;
@@ -272,7 +276,14 @@ static NSMutableSet* hostList;
                 [self updateAppsForHost:host];
                 [self->_appManager stopRetrieving];
                 [self->_appManager retrieveAssetsFromHost:host];
-                [self hideLoadingFrame: nil];
+                [self hideLoadingFrame:^{
+#if !TARGET_OS_TV
+                    if (host==self->_selectedHost) {
+                        self->_dpReady=YES;
+                        [self dpStartDesktopIfReady];
+                    }
+#endif
+                }];
             });
         }
     });
@@ -407,6 +418,9 @@ static NSMutableSet* hostList;
     
     Log(LOG_D, @"Clicked host: %@", host.name);
     _selectedHost = host;
+#if !TARGET_OS_TV
+    _dpReady=NO;
+#endif
     [self updateTitle];
     [self enableUpButton];
     [self disableNavigation];
@@ -698,6 +712,33 @@ static NSMutableSet* hostList;
     [[self activeViewController] presentViewController:alertController animated:YES completion:nil];
 }
 
+#if !TARGET_OS_TV
+- (void)dpResumeAfterUnlock {
+    _background=YES;
+    _dpReady=NO;
+    _dpAutoPending=YES;
+}
+
+// Only auto-start the Desktop entry of the selected, already paired host.
+// Never automatically quit or take over a different running application.
+- (void)dpStartDesktopIfReady {
+    if (!_dpAutoPending || !_dpReady || _background ||
+        [NSUserDefaults.standardUserDefaults boolForKey:@"DPManualConnect"] ||
+        UIApplication.sharedApplication.applicationState!=UIApplicationStateActive ||
+        self.navigationController.topViewController!=self || !self.view.window ||
+        _selectedHost.pairState!=PairStatePaired || _selectedHost.state!=StateOnline) return;
+    for (TemporaryApp *app in _sortedAppList) {
+        if (app.host!=_selectedHost || ![app.name isEqualToString:@"Desktop"]) continue;
+        NSString *current=_selectedHost.currentGame;
+        if (current.length && ![current isEqualToString:@"0"] && ![current isEqualToString:app.id]) return;
+        [_appManager stopRetrieving];
+        [self prepareToStreamApp:app];
+        [self performSegueWithIdentifier:@"createStreamFrame" sender:nil];
+        return;
+    }
+}
+#endif
+
 - (void) prepareToStreamApp:(TemporaryApp *)app {
     _streamConfig = [[StreamConfiguration alloc] init];
     _streamConfig.host = app.host.activeAddress;
@@ -706,6 +747,23 @@ static NSMutableSet* hostList;
     _streamConfig.appName = app.name;
     _streamConfig.serverCert = app.host.serverCert;
     _streamConfig.serverId = app.host.serverId;
+#if !TARGET_OS_TV
+    _dpAutoPending=NO;
+    _streamConfig.frameRate=60;
+    _streamConfig.width=1920;
+    _streamConfig.height=1080;
+    _streamConfig.bitRate=20000;
+    _streamConfig.useFramePacing=NO;
+    _streamConfig.optimizeGameSettings=NO;
+    _streamConfig.playAudioOnPC=YES;
+    _streamConfig.audioConfiguration=AUDIO_CONFIGURATION_STEREO;
+    _streamConfig.multiController=NO;
+    _streamConfig.gamepadMask=0;
+    _streamConfig.serverCodecModeSupport=app.host.serverCodecModeSupport;
+    _streamConfig.supportedVideoFormats=VIDEO_FORMAT_H264;
+    if (VTIsHardwareDecodeSupported(kCMVideoCodecType_HEVC))
+        _streamConfig.supportedVideoFormats|=VIDEO_FORMAT_H265;
+#else
     
     DataManager* dataMan = [[DataManager alloc] init];
     TemporarySettings* streamSettings = [dataMan getSettings];
@@ -805,6 +863,7 @@ static NSMutableSet* hostList;
         VTIsHardwareDecodeSupported(kCMVideoCodecType_AV1) && (AVPlayer.availableHDRModes & AVPlayerHDRModeHDR10) != 0) {
         _streamConfig.supportedVideoFormats |= VIDEO_FORMAT_AV1_MAIN10;
     }
+#endif
 }
 
 - (void)appLongClicked:(TemporaryApp *)app view:(UIView *)view {
@@ -1159,6 +1218,9 @@ static NSMutableSet* hostList;
     [self.collectionView addGestureRecognizer:cellLongPress];
 #endif
     
+#if !TARGET_OS_TV
+    _dpAutoPending=YES;
+#endif
     [self retrieveSavedHosts];
     _discMan = [[DiscoveryManager alloc] initWithHosts:[hostList allObjects] andCallback:self];
         
@@ -1267,7 +1329,13 @@ static NSMutableSet* hostList;
 #endif
     
     [self.navigationController setNavigationBarHidden:NO animated:YES];
-    
+#if !TARGET_OS_TV
+    if (_background && UIApplication.sharedApplication.applicationState==UIApplicationStateActive)
+        [self handleReturnToForeground];
+    else
+        [self dpStartDesktopIfReady];
+#endif
+
     // Check for a pending shortcut action when appearing
     [self handlePendingShortcutAction];
     

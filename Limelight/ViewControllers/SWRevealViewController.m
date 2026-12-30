@@ -1393,6 +1393,7 @@ const int FrontViewPositionNone = 0xff;
 - (void)setPrimaryViewController:(UIViewController*)viewController
 {
     _primaryViewController = viewController;
+    if (@available(iOS 16.0, *)) [self setNeedsUpdateOfSupportedInterfaceOrientations];
 
     // These are derived from the primary view controller
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
@@ -1401,6 +1402,11 @@ const int FrontViewPositionNone = 0xff;
     if (@available(iOS 27.1, *)) {
         [self setNeedsUpdateOfVerticalBarConfiguration];
     }
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations
+{
+    return _primaryViewController ? _primaryViewController.supportedInterfaceOrientations : UIInterfaceOrientationMaskLandscape;
 }
 
 - (UIViewController*)childViewControllerForHomeIndicatorAutoHidden

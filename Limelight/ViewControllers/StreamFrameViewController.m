@@ -12,6 +12,10 @@
 #import "StreamManager.h"
 #import "ControllerSupport.h"
 #import "DataManager.h"
+#if !TARGET_OS_TV
+#import "DPOverlay.h"
+#import "Utils.h"
+#endif
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -57,6 +61,8 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     
 #if !TARGET_OS_TV
     UIScreenEdgePanGestureRecognizer *_exitSwipeRecognizer;
+    DPOverlay *_dusk;
+    UIInterfaceOrientation _dpOrientation;
 #endif
 }
 
@@ -65,7 +71,9 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     [super viewDidAppear:animated];
     
 #if !TARGET_OS_TV
+    _dpOrientation=self.view.window.windowScene.interfaceOrientation;
     [[self revealViewController] setPrimaryViewController:self];
+    [self.navigationController.interactivePopGestureRecognizer setEnabled:NO];
 #endif
 }
 
@@ -112,7 +120,16 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     [_spinner startAnimating];
     _spinner.center = CGPointMake(self.view.frame.size.width / 2, self.view.frame.size.height / 2 - _stageLabel.frame.size.height - _spinner.frame.size.height);
     
+#if TARGET_OS_TV
     _controllerSupport = [[ControllerSupport alloc] initWithConfig:self.streamConfig delegate:self];
+#else
+    // Do not install Moonlight's hardware or virtual controller callbacks.
+    // The DuskPad DSU server is the only gamepad path.
+    _controllerSupport=nil;
+    _settings.absoluteTouchMode=NO;
+    _settings.statsOverlay=NO;
+    self.view.backgroundColor=UIColor.blackColor;
+#endif
     _inactivityTimer = nil;
     
     _streamView = [[StreamView alloc] initWithFrame:self.view.frame];
@@ -147,7 +164,8 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     _exitSwipeRecognizer.delaysTouchesBegan = NO;
     _exitSwipeRecognizer.delaysTouchesEnded = NO;
     
-    [self.view addGestureRecognizer:_exitSwipeRecognizer];
+    // Avoid stealing edge taps from DuskPad. Disconnect is in Setup.
+    _exitSwipeRecognizer.enabled=NO;
 #endif
     
     _tipLabel = [[UILabel alloc] init];
@@ -156,7 +174,7 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 #if TARGET_OS_TV
     [_tipLabel setText:@"Tip: Tap the Play/Pause button on the Apple TV Remote to disconnect from your PC"];
 #else
-    [_tipLabel setText:@"Tip: Swipe from the left edge to disconnect from your PC"];
+    [_tipLabel setText:@"DuskPad   ·   Open Setup for the live input test"];
 #endif
     
     [_tipLabel sizeToFit];
@@ -224,6 +242,18 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     [self.view addSubview:_stageLabel];
     [self.view addSubview:_spinner];
     [self.view addSubview:_tipLabel];
+#if !TARGET_OS_TV
+    _dusk=[[DPOverlay alloc] initWithStream:_streamView
+                                  address:[Utils addressPortStringToAddress:self.streamConfig.host]];
+    _dusk.frame=self.view.bounds;
+    __weak typeof(self) weakSelf=self;
+    _dusk.disconnect=^{ [weakSelf returnToMainFrame]; };
+    _dusk.streamStatistics=^NSString *{
+        typeof(self) owner=weakSelf;
+        return owner ? [owner->_streamMan getStatsOverlayText] : nil;
+    };
+    [self.view addSubview:_dusk];
+#endif
 }
 
 - (void)viewDidLayoutSubviews {
@@ -241,8 +271,14 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
             _scrollView.contentSize = bounds.size;
         }
     }
-    else if (!CGRectEqualToRect(_streamView.frame, bounds)) {
-        _streamView.frame = bounds;
+    else {
+#if TARGET_OS_TV
+        CGRect video=bounds;
+#else
+        CGRect video=[DPOverlay videoInBounds:bounds];
+        _dusk.frame=bounds;
+#endif
+        if (!CGRectEqualToRect(_streamView.frame,video)) _streamView.frame=video;
     }
 
     _stageLabel.center = CGPointMake(bounds.size.width / 2, bounds.size.height / 2);
@@ -263,6 +299,11 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
         [self updatePreferredDisplayMode:NO];
         [_statsUpdateTimer invalidate];
         _statsUpdateTimer = nil;
+#if !TARGET_OS_TV
+        [_dusk close];
+        _dusk=nil;
+        [self.navigationController.interactivePopGestureRecognizer setEnabled:YES];
+#endif
         [_streamMan stopStream];
         [_controllerSupport cleanup];
         [UIApplication sharedApplication].idleTimerDisabled = NO;
@@ -358,6 +399,7 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     }
     
 #if !TARGET_OS_TV
+    [_dusk pause];
     // Terminate the stream if the app is inactive for 60 seconds
     Log(LOG_I, @"Starting inactivity termination timer");
     _inactivityTimer = [NSTimer scheduledTimerWithTimeInterval:60
@@ -377,6 +419,9 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 }
 
 - (void)applicationDidBecomeActive:(NSNotification *)notification {
+#if !TARGET_OS_TV
+    [_dusk resume];
+#endif
     // Stop the background timer, since we're foregrounded again
     if (_inactivityTimer != nil) {
         Log(LOG_I, @"Stopping inactivity timer after becoming active again");
@@ -388,6 +433,12 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 // This fires when the home button is pressed
 - (void)applicationDidEnterBackground:(UIApplication *)application {
     Log(LOG_I, @"Terminating stream immediately for backgrounding");
+#if !TARGET_OS_TV
+    [_dusk pause];
+    UIViewController *root=self.navigationController.viewControllers.firstObject;
+    if ([root isKindOfClass:MainFrameViewController.class])
+        [(MainFrameViewController *)root dpResumeAfterUnlock];
+#endif
 
     if (_inactivityTimer != nil) {
         [_inactivityTimer invalidate];
@@ -424,6 +475,11 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     [_streamView showOnScreenControls];
     
     [_controllerSupport connectionEstablished];
+#if !TARGET_OS_TV
+    if (!UIInterfaceOrientationIsLandscape(_dpOrientation))
+        _dpOrientation=self.view.window.windowScene.interfaceOrientation;
+    [_dusk start:_dpOrientation];
+#endif
     
     if (_settings.statsOverlay) {
         [_statsUpdateTimer invalidate];
@@ -444,9 +500,12 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
 - (void)connectionTerminated:(int)errorCode portTestResults:(unsigned int)portTestResults {
     Log(LOG_I, @"Connection terminated: %d", errorCode);
 
+#if !TARGET_OS_TV
+    [_dusk pause];
+#endif
     // Allow the display to go to sleep now
     [UIApplication sharedApplication].idleTimerDisabled = NO;
-    
+
     NSString* title;
     NSString* message;
     unsigned int portFlags = LiGetPortFlagsFromTerminationErrorCode(errorCode);
@@ -717,21 +776,12 @@ static const CGFloat MIN_EXIT_SWIPE_DISTANCE = 100;
     return UIRectEdgeAll;
 }
 
-- (BOOL)prefersHomeIndicatorAutoHidden {
-    if ([_controllerSupport getConnectedGamepadCount] > 0 &&
-        [_streamView getCurrentOscState] == OnScreenControlsLevelOff &&
-        _userIsInteracting == NO) {
-        // Autohide the home bar when a gamepad is connected
-        // and the on-screen controls are disabled. We can't
-        // do this all the time because any touch on the display
-        // will cause the home indicator to reappear, and our
-        // preferredScreenEdgesDeferringSystemGestures will also
-        // be suppressed (leading to possible errant exits of the
-        // stream).
-        return YES;
-    }
-    
-    return NO;
+- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    if (_dpOrientation==UIInterfaceOrientationLandscapeLeft) return UIInterfaceOrientationMaskLandscapeLeft;
+    if (_dpOrientation==UIInterfaceOrientationLandscapeRight) return UIInterfaceOrientationMaskLandscapeRight;
+    return UIInterfaceOrientationMaskLandscape;
 }
 
 - (UIVerticalBarBehavior)preferredVerticalBarBehavior API_AVAILABLE(ios(27.1)) {
