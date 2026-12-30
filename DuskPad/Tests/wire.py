@@ -8,7 +8,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def build():
     if os.environ.get("DUSKPAD_LIB"):
         return Path(os.environ["DUSKPAD_LIB"]).resolve()
-    tmp = tempfile.TemporaryDirectory(prefix="DuskPad-Wire-", ignore_cleanup_errors=True)
+    # Apple's bundled Python can be 3.9, predating ignore_cleanup_errors.
+    cleanup={"ignore_cleanup_errors":True} if sys.version_info>=(3,10) else {}
+    tmp = tempfile.TemporaryDirectory(prefix="DuskPad-Wire-",**cleanup)
     build.keep = tmp
     path = Path(tmp.name) / ("wire.dll" if os.name=="nt" else "wire.dylib" if sys.platform=="darwin" else "wire.so")
     compiler = os.environ.get("DUSKPAD_ZIG")
