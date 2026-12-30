@@ -31,6 +31,8 @@
 - (CGSize) getVideoAreaSize;
 
 #if !TARGET_OS_TV
+- (void)dpToggleKeyboard;
+- (void)dpCloseKeyboard;
 - (void) updateCursorLocation:(CGPoint)location isMouse:(BOOL)isMouse;
 #endif
 
