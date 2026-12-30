@@ -140,6 +140,12 @@
 		FBD349621A0089F6002D2A60 /* DataManager.m in Sources */ = {isa = PBXBuildFile; fileRef = FBD349611A0089F6002D2A60 /* DataManager.m */; };
 		FBDE86E019F7A837001C18A8 /* UIComputerView.m in Sources */ = {isa = PBXBuildFile; fileRef = FBDE86DF19F7A837001C18A8 /* UIComputerView.m */; };
 		FBDE86E619F82297001C18A8 /* UIAppView.m in Sources */ = {isa = PBXBuildFile; fileRef = FBDE86E519F82297001C18A8 /* UIAppView.m */; };
+		D05500000000000000010000 /* DPDevice.m in Sources */ = {isa = PBXBuildFile; fileRef = D05500000000000000000000 /* DPDevice.m */; };
+		D05500000000000000010001 /* DPOverlay.m in Sources */ = {isa = PBXBuildFile; fileRef = D05500000000000000000002 /* DPOverlay.m */; };
+		D05500000000000000010002 /* DPPanel.m in Sources */ = {isa = PBXBuildFile; fileRef = D05500000000000000000004 /* DPPanel.m */; };
+		D05500000000000000010003 /* DSU/DPMapper.c in Sources */ = {isa = PBXBuildFile; fileRef = D05500000000000000000006 /* DSU/DPMapper.c */; };
+		D05500000000000000010004 /* DSU/DPWire.c in Sources */ = {isa = PBXBuildFile; fileRef = D05500000000000000000008 /* DSU/DPWire.c */; };
+		D05500000000000000010005 /* DSU/DPTransport.c in Sources */ = {isa = PBXBuildFile; fileRef = D0550000000000000000000A /* DSU/DPTransport.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -262,7 +268,7 @@
 		FB1D59961BBCCB6400F482CA /* ComputerScrollView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ComputerScrollView.m; sourceTree = "<group>"; };
 		FB1D59981BBCCD7E00F482CA /* AppCollectionView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AppCollectionView.h; sourceTree = "<group>"; };
 		FB1D59991BBCCD7E00F482CA /* AppCollectionView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = AppCollectionView.m; sourceTree = "<group>"; };
-		FB290CEE19B2C406004C83CF /* Moonlight.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Moonlight.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FB290CEE19B2C406004C83CF /* DuskPad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DuskPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FB290CF119B2C406004C83CF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		FB290CF319B2C406004C83CF /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		FB290CF519B2C406004C83CF /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
@@ -354,6 +360,18 @@
 		FBDE86DF19F7A837001C18A8 /* UIComputerView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UIComputerView.m; sourceTree = "<group>"; };
 		FBDE86E419F82297001C18A8 /* UIAppView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = UIAppView.h; sourceTree = "<group>"; };
 		FBDE86E519F82297001C18A8 /* UIAppView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = UIAppView.m; sourceTree = "<group>"; };
+		D05500000000000000000000 /* DPDevice.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DPDevice.m; sourceTree = "<group>"; };
+		D05500000000000000000001 /* DPDevice.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DPDevice.h; sourceTree = "<group>"; };
+		D05500000000000000000002 /* DPOverlay.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DPOverlay.m; sourceTree = "<group>"; };
+		D05500000000000000000003 /* DPOverlay.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DPOverlay.h; sourceTree = "<group>"; };
+		D05500000000000000000004 /* DPPanel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DPPanel.m; sourceTree = "<group>"; };
+		D05500000000000000000005 /* DPPanel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DPPanel.h; sourceTree = "<group>"; };
+		D05500000000000000000006 /* DSU/DPMapper.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DSU/DPMapper.c; sourceTree = "<group>"; };
+		D05500000000000000000007 /* DSU/DPMapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DSU/DPMapper.h; sourceTree = "<group>"; };
+		D05500000000000000000008 /* DSU/DPWire.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DSU/DPWire.c; sourceTree = "<group>"; };
+		D05500000000000000000009 /* DSU/DPWire.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DSU/DPWire.h; sourceTree = "<group>"; };
+		D0550000000000000000000A /* DSU/DPTransport.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DSU/DPTransport.c; sourceTree = "<group>"; };
+		D0550000000000000000000B /* DSU/DPTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DSU/DPTransport.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -428,6 +446,7 @@
 			isa = PBXGroup;
 			children = (
 				98AB2E7F1CAD46830089BB98 /* moonlight-common.xcodeproj */,
+				D05500000000000000020000 /* DuskPad */,
 				FB290CF919B2C406004C83CF /* Moonlight */,
 				FB1A67542132419700507771 /* Moonlight TV */,
 				FB290CF019B2C406004C83CF /* Frameworks */,
@@ -438,7 +457,7 @@
 		FB290CEF19B2C406004C83CF /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				FB290CEE19B2C406004C83CF /* Moonlight.app */,
+				FB290CEE19B2C406004C83CF /* DuskPad.app */,
 				FB1A67532132419700507771 /* Moonlight TV.app */,
 			);
 			name = Products;
@@ -759,6 +778,25 @@
 			name = Database;
 			sourceTree = "<group>";
 		};
+		D05500000000000000020000 /* DuskPad */ = {
+			isa = PBXGroup;
+			children = (
+				D05500000000000000000000 /* DPDevice.m */,
+				D05500000000000000000001 /* DPDevice.h */,
+				D05500000000000000000002 /* DPOverlay.m */,
+				D05500000000000000000003 /* DPOverlay.h */,
+				D05500000000000000000004 /* DPPanel.m */,
+				D05500000000000000000005 /* DPPanel.h */,
+				D05500000000000000000006 /* DSU/DPMapper.c */,
+				D05500000000000000000007 /* DSU/DPMapper.h */,
+				D05500000000000000000008 /* DSU/DPWire.c */,
+				D05500000000000000000009 /* DSU/DPWire.h */,
+				D0550000000000000000000A /* DSU/DPTransport.c */,
+				D0550000000000000000000B /* DSU/DPTransport.h */,
+			);
+			path = DuskPad;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -797,7 +835,7 @@
 			);
 			name = Moonlight;
 			productName = Limelight;
-			productReference = FB290CEE19B2C406004C83CF /* Moonlight.app */;
+			productReference = FB290CEE19B2C406004C83CF /* DuskPad.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -956,6 +994,12 @@
 				9819CC14254F107A008A7C8E /* RelativeTouchHandler.m in Sources */,
 				FB1A674D2131E65900507771 /* KeyboardSupport.m in Sources */,
 				FB89463219F646E200339C8A /* VideoDecoderRenderer.m in Sources */,
+				D05500000000000000010000 /* DPDevice.m in Sources */,
+				D05500000000000000010001 /* DPOverlay.m in Sources */,
+				D05500000000000000010002 /* DPPanel.m in Sources */,
+				D05500000000000000010003 /* DSU/DPMapper.c in Sources */,
+				D05500000000000000010004 /* DSU/DPWire.c in Sources */,
+				D05500000000000000010005 /* DSU/DPTransport.c in Sources */,
 				FB290D0419B2C406004C83CF /* AppDelegate.m in Sources */,
 				FB9AFD401A7E127D00872C98 /* AppListResponse.m in Sources */,
 				FB89463419F646E200339C8A /* Utils.m in Sources */,
@@ -1285,6 +1329,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Limelight/Limelight-Prefix.pch";
 				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/DuskPad",
 					"$(inherited)",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
 					"$(PROJECT_DIR)/moonlight-common/moonlight-common-c/src",
@@ -1297,7 +1342,9 @@
 				);
 				INFOPLIST_FILE = "Limelight/Limelight-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1316,9 +1363,9 @@
 					"$(PROJECT_DIR)/libs/libexpat/lib/iOS-Sim",
 					"$(PROJECT_DIR)/libs/openssl/lib/iOS-Sim",
 				);
-				MARKETING_VERSION = 9.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.moonlight-stream.Moonlight";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.viValdos.DuskPad;
+				PRODUCT_NAME = DuskPad;
 				PROVISIONING_PROFILE = "";
 				SKIP_INSTALL = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "Limelight/Input/Moonlight-Bridging-Header.h";
@@ -1341,6 +1388,7 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Limelight/Limelight-Prefix.pch";
 				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/DuskPad",
 					"$(inherited)",
 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
 					"$(PROJECT_DIR)/moonlight-common/moonlight-common-c/src",
@@ -1353,7 +1401,9 @@
 				);
 				INFOPLIST_FILE = "Limelight/Limelight-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1372,9 +1422,9 @@
 					"$(PROJECT_DIR)/libs/libexpat/lib/iOS-Sim",
 					"$(PROJECT_DIR)/libs/openssl/lib/iOS-Sim",
 				);
-				MARKETING_VERSION = 9.0.2;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.moonlight-stream.Moonlight";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.viValdos.DuskPad;
+				PRODUCT_NAME = DuskPad;
 				PROVISIONING_PROFILE = "";
 				SKIP_INSTALL = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
