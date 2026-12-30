@@ -5,3 +5,21 @@
 Build
 DerivedData
 libs/
+
+# Private and generated DuskPad files
+__pycache__/
+*.ipa
+*.mobileprovision
+*.p12
+*.pfx
+*.key
+*.cer
+*.pem
+*.p8
+keys.txt
+controllerProfiles/
+DuskPad.xml
+DuskPad Test.xml
+DuskPad/Probe/*.o
+DuskPad/Probe/*.elf
+*.log
