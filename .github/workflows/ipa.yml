@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ipa-${{ inputs.tag }}
+  group: duskpad-iphone
   cancel-in-progress: false
 
 jobs:
@@ -30,6 +30,8 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - name: Test the DSU server and input mapping
+        run: python3 -m unittest discover -s DuskPad/Tests -v
       - name: Download dependencies
         run: python3 setup-deps.py
       - name: Download iOS platform
@@ -39,7 +41,7 @@ jobs:
           set -euo pipefail
           xcodebuild -project Moonlight.xcodeproj -scheme Moonlight \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO clean build
+            -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="${TAG#v}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" clean build
       - name: Validate and package
         run: |
           set -euo pipefail
@@ -51,6 +53,9 @@ jobs:
           ditto "${apps[0]}" "$app"
           exe=$(plutil -extract CFBundleExecutable raw -o - "$app/Info.plist")
           [[ -x "$app/$exe" && ! -e "$app/embedded.mobileprovision" ]]
+          [[ "$exe" == DuskPad ]]
+          [[ "$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")" == io.github.viValdos.DuskPad ]]
+          [[ "$(plutil -extract CFBundleShortVersionString raw -o - "$app/Info.plist")" == "${TAG#v}" ]]
           lipo "$app/$exe" -verify_arch arm64
           if codesign -d "$app" 2>/dev/null; then exit 1; fi
           zip -qry "DuskPad-$TAG.ipa" Payload
@@ -61,9 +66,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          notes='Unsigned iOS device build. Sign with your own certificate before installation.'
-          if [[ "$TAG" == v0.1.0 ]]; then
-            notes="Upstream Moonlight baseline for testing Sunshine streaming. No DuskPad input features yet. $notes"
-          fi
+          notes='DuskPad for iPhone, iOS 18 or later. This unsigned device build needs your own signature before installation. Pair with Sunshine and open Setup → Live test for the Cemu DSU address and stream statistics. See the repository for the controller profile generator and setup guide.'
           gh release create "$TAG" "DuskPad-$TAG.ipa" SHA256SUMS \
             --target "$GITHUB_SHA" --title "DuskPad $TAG" --notes "$notes"
