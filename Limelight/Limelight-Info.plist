@@ -52,8 +52,10 @@
 	<array>
 		<string>_nvstream._tcp</string>
 	</array>
+	<key>NSMotionUsageDescription</key>
+	<string>Use the phone’s tilt and rotation as GamePad motion while streaming.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Moonlight uses the local network to connect to your gaming PC for streaming.</string>
+	<string>DuskPad connects to your Sunshine PC and sends controls to Cemu on your local network.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
